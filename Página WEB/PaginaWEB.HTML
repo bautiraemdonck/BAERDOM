@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BAERDOM | Football Studio</title>
+    <style>
+        :root {
+            --black: #000000;
+            --white: #FFFFFF;
+            --gray: #F5F5F5;
+            --accent-red: #ff0000;
+            --font-main: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; border-radius: 0 !important; }
+        body { font-family: var(--font-main); background-color: var(--white); color: var(--black); line-height: 1.2; overflow-x: hidden; }
+
+        /* HEADER & NAV */
+        header { position: sticky; top: 0; background: var(--white); border-bottom: 1px solid var(--black); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; z-index: 1000; }
+        .logo { font-weight: 900; font-size: 1.5rem; letter-spacing: -1px; cursor: pointer; }
+        .nav-links a { text-decoration: none; color: var(--black); margin-left: 20px; font-size: 0.8rem; text-transform: uppercase; font-weight: bold; cursor: pointer; }
+
+        /* MARQUEE */
+        .marquee { background: var(--black); color: var(--white); white-space: nowrap; overflow: hidden; padding: 10px 0; font-size: 0.8rem; font-weight: bold; text-transform: uppercase; }
+        .marquee div { display: inline-block; animation: marquee 20s linear infinite; }
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+        /* VISTAS SECCIONES */
+        .view-section { display: none; min-height: 80vh; }
+        .view-section.active { display: block; }
+
+        /* HERO */
+        .hero {
+            padding: 150px 20px; text-align: center; color: white;
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1574629810360-7efbbe195018?q=80&w=2000&auto=format&fit=crop');
+            background-size: cover; background-position: center;
+            border-bottom: 1px solid black;
+        }
+
+        /* FILTROS BRUTALISTAS */
+        .filter-bar { display: flex; gap: 10px; padding: 20px 60px; background: var(--white); border-bottom: 1px solid var(--black); flex-wrap: wrap; }
+        .filter-select { border: 1px solid var(--black); padding: 10px; font-weight: bold; text-transform: uppercase; font-size: 0.7rem; cursor: pointer; }
+
+        /* CONTENEDORES DE PRODUCTOS */
+        /* Principal: Calesita */
+        .carousel-container { position: relative; display: flex; align-items: center; padding: 40px 0; background: var(--gray); border-bottom: 1px solid var(--black); }
+        .product-slider { display: flex; overflow-x: auto; scroll-behavior: smooth; gap: 20px; padding: 0 60px; scrollbar-width: none; }
+        .product-slider::-webkit-scrollbar { display: none; }
+
+        /* Categorías: Galería */
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; padding: 40px 60px; border-bottom: 1px solid var(--black); }
+
+        .product-card { background: var(--white); border: 1px solid var(--black); padding: 20px; transition: 0.3s; width: 100%; min-width: 250px; }
+        .carousel-container .product-card { min-width: 300px; }
+
+        .product-image-box { width: 100%; aspect-ratio: 1/1; margin-bottom: 15px; overflow: hidden; border: 1px solid #000; }
+        .product-image-box img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .product-card:hover img { transform: scale(1.1); }
+        
+        .arrow { position: absolute; background: var(--black); color: var(--white); border: none; width: 40px; height: 40px; cursor: pointer; z-index: 10; font-weight: bold; }
+        .arrow-left { left: 10px; }
+        .arrow-right { right: 10px; }
+
+        /* BOTONES */
+        .btn-black { background: var(--black); color: var(--white); padding: 15px; width: 100%; border: none; font-weight: bold; text-transform: uppercase; cursor: pointer; transition: all 0.3s ease; display: inline-block; text-align: center; text-decoration: none; }
+        .btn-black:hover { letter-spacing: 2px; transform: scale(1.02); background: #222; }
+
+        /* SIDEBAR */
+        #shop-sidebar { position: fixed; right: -100%; top: 0; width: 350px; height: 100%; background: var(--white); border-left: 1px solid var(--black); z-index: 2000; transition: 0.4s; padding: 40px; display: flex; flex-direction: column; gap: 15px; }
+        #shop-sidebar.active { right: 0; }
+        .sidebar-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; z-index: 1500; }
+        .sidebar-overlay.active { display: block; }
+        .sidebar-link { font-size: 1.2rem; font-weight: 600; text-transform: uppercase; text-decoration: none; color: var(--black); cursor: pointer; }
+
+        /* DETALLE PRODUCTO */
+        .product-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; padding: 40px; }
+        .size-selector { display: flex; gap: 10px; margin: 20px 0; }
+        .size-btn { border: 1px solid var(--black); padding: 10px 20px; cursor: pointer; font-weight: bold; }
+        .size-btn.selected { background: var(--black); color: var(--white); }
+
+        /* FOOTER */
+        footer { padding: 60px 20px; border-top: 1px solid var(--black); display: flex; flex-direction: column; gap: 30px; font-size: 0.8rem; text-transform: uppercase; }
+        .footer-top { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 20px; }
+        .footer-contact { display: flex; flex-direction: column; gap: 5px; }
+        .footer-bottom { display: flex; justify-content: space-between; border-top: 1px solid #eee; padding-top: 20px; }
+        footer a { color: var(--black); text-decoration: none; font-weight: bold; }
+        footer a:hover { text-decoration: underline; }
+
+        @media (max-width: 768px) { .product-detail-grid { grid-template-columns: 1fr; } .product-grid { grid-template-columns: 1fr 1fr; padding: 15px; gap: 10px; } .filter-bar { padding: 20px; } }
+    </style>
+</head>
+<body>
+
+    <div id="notification" style="position: fixed; bottom: 20px; right: 20px; background: black; color: white; padding: 15px 25px; display: none; z-index: 3000; font-weight: bold;">Añadido al carrito</div>
+    <div class="sidebar-overlay" id="overlay" onclick="toggleShop(false)"></div>
+
+    <div id="shop-sidebar">
+        <h2 style="margin-bottom: 20px; border-bottom: 1px solid black;">CATEGORÍAS</h2>
+        <a class="sidebar-link" onclick="filterCategory('all')">Ver todo</a>
+        <a class="sidebar-link" onclick="filterCategory('camisetas')">Camisetas</a>
+        <a class="sidebar-link" onclick="filterCategory('shorts')">Shorts</a>
+        <a class="sidebar-link" onclick="filterCategory('conjuntos')">Conjuntos</a>
+        <a class="sidebar-link sale" style="color:red" onclick="filterCategory('sale')">SALE %</a>
+        <button class="btn-black" style="margin-top:auto;" onclick="toggleShop(false)">CERRAR</button>
+    </div>
+
+    <header>
+        <div class="logo" onclick="showSection('home')">BAERDOM©</div>
+        <nav class="nav-links">
+            <a onclick="toggleShop(true)">Shop</a>
+            <a onclick="showSection('studios')">Studios</a>
+            <a onclick="showSection('cart')">Cart (<span id="cart-count">0</span>)</a>
+        </nav>
+    </header>
+
+    <div class="marquee">
+        <div>— NUEVA COLECCIÓN BAERDOM — ENVÍO GRATIS — FOOTBALL BRUTALISTA — NUEVA COLECCIÓN BAERDOM — NUEVA COLECCIÓN BAERDOM — ENVÍO GRATIS — FOOTBALL BRUTALISTA — NUEVA COLECCIÓN BAERDOM — NUEVA COLECCIÓN BAERDOM — ENVÍO GRATIS — FOOTBALL BRUTALISTA — NUEVA COLECCIÓN BAERDOM — NUEVA COLECCIÓN BAERDOM — ENVÍO GRATIS — FOOTBALL BRUTALISTA — NUEVA COLECCIÓN BAERDOM — NUEVA COLECCIÓN BAERDOM — ENVÍO GRATIS — FOOTBALL BRUTALISTA — NUEVA COLECCIÓN BAERDOM — NUEVA COLECCIÓN BAERDOM — ENVÍO GRATIS — FOOTBALL BRUTALISTA — NUEVA COLECCIÓN BAERDOM — NUEVA COLECCIÓN BAERDOM — ENVÍO GRATIS — FOOTBALL BRUTALISTA — NUEVA COLECCIÓN BAERDOM — NUEVA COLECCIÓN BAERDOM — ENVÍO GRATIS — FOOTBALL BRUTALISTA — NUEVA COLECCIÓN BAERDOM —</div>
+    </div>
+
+    <div id="home-view" class="view-section active">
+        <section class="hero">
+            <h1 style="font-size: 6vw; font-weight: 900; letter-spacing: -3px;">NEW DROP</h1>
+        </section>
+
+        <h2 id="category-title" style="padding: 40px 60px 10px; text-transform: uppercase;">Nuestra Colección</h2>
+        
+        <div id="filter-container" class="filter-bar" style="display: none;">
+            <select class="filter-select" id="sort-price" onchange="applyFilters()">
+                <option value="all">Ordenar por Precio</option>
+                <option value="low">Menor a Mayor</option>
+                <option value="high">Mayor a Menor</option>
+            </select>
+            <select class="filter-select" id="filter-size" onchange="applyFilters()">
+                <option value="all">Filtrar por Talle</option>
+                <option value="S">S</option>
+                <option value="M">M</option>
+                <option value="L">L</option>
+                <option value="XL">XL</option>
+            </select>
+        </div>
+
+        <div id="products-render-area"></div>
+    </div>
+
+    <div id="product-view" class="view-section">
+        <div class="product-detail-grid" id="product-detail-content"></div>
+    </div>
+
+    <div id="cart-view" class="view-section" style="padding: 40px;">
+        <h1 style="font-size: 3rem; text-transform: uppercase; margin-bottom: 20px;">Tu Carrito</h1>
+        <div id="cart-items-list"></div>
+        <div id="cart-total-container" style="display: none;">
+            <div style="border: 1px solid black; padding: 20px; display: flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+                <h2 id="total-price">TOTAL: $0</h2>
+                <button class="btn-black" style="max-width: 300px;" onclick="sendWhatsApp()">PEDIR POR WHATSAPP</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="studios-view" class="view-section" style="padding: 40px;">
+        <h1>BAERDOM STUDIOS</h1>
+        <p>Buenos Aires, Argentina</p>
+        <iframe width="100%" height="450" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d105073.443670606!2d-58.50333838202492!3d-34.61566245347206!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95bcca3b41c1e911%3A0x580a27658097204b!2sBuenos%20Aires%2C%20CABA!5e0!3m2!1ses-419!2sar!4v1700000000000!5m2!1ses-419!2sar" style="border:1px solid black; margin-top:20px;"></iframe>
+    </div>
+
+    <footer>
+        <div class="footer-top">
+            <div class="footer-contact">
+                <span style="font-weight: 900; margin-bottom: 10px;">CONTACTO</span>
+                <span>TEL: +54 2944208912</span>
+                <span>MAIL: baerdom@gmail.com.ar</span>
+                <span>BUENOS AIRES, ARGENTINA</span>
+            </div>
+            <div class="footer-contact">
+                <span style="font-weight: 900; margin-bottom: 10px;">SÍGUENOS</span>
+                <div style="display: flex; gap: 15px; align-items: center;">
+                    <a href="https://www.instagram.com" target="_blank">INSTAGRAM</a>
+                    <span style="font-weight: bold;">|</span>
+                    <a href="https://www.tiktok.com" target="_blank">TIKTOK</a>
+                    <span style="font-weight: bold;">|</span>
+                    <a href="https://open.spotify.com/playlist/6AmxAi95cf2d3sxkKsXhyI?si=3e41ab9bb20b4313" target="_blank">SPOTIFY</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© BAERDOM 2026</span>
+            <span>FOOTBALL CULTURE & DESIGN</span>
+        </div>
+    </footer>
+
+    <script>
+        const products = [
+            // CAMISETAS (10)
+            { id: 1, name: "Camiseta [ AFA ] Home 2024", price: 25000, cat: "camisetas", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1620002093398-8f16081af5ee?q=80&w=800" },
+            { id: 2, name: "Camiseta [ DFB ] Home", price: 30000, cat: "camisetas", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1551854838-212c50b4c184?q=80&w=800" },
+            { id: 3, name: "Camiseta [ REAL ] 24/25", price: 28000, cat: "camisetas", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1522778119026-d647f0596c20?q=80&w=800" },
+            { id: 4, name: "Camiseta [ ITA ] Retro", price: 25000, cat: "camisetas", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1575361204480-aadea25e6e68?q=80&w=800" },
+            { id: 5, name: "Camiseta [ BRA ] Stadium", price: 30000, cat: "camisetas", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1518005020251-58296d443419?q=80&w=800" },
+            { id: 6, name: "Camiseta [ FRA ] Home", price: 26000, cat: "camisetas", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1517466787929-bc90951d0974?q=80&w=800" },
+            { id: 7, name: "Camiseta [ JPN ] Special", price: 290000, cat: "camisetas", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?q=80&w=800" },
+            { id: 8, name: "Camiseta [ CITY ] Third", price: 30000, cat: "camisetas", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1622279457486-62dcc4a4bd13?q=80&w=800" },
+            { id: 9, name: "Camiseta [ BAYERN ] Home", price: 25000, cat: "camisetas", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1577223625816-7546f13df25d?q=80&w=800" },
+            { id: 10, name: "Camiseta [ ARG ] Away", price: 27000, cat: "camisetas", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1614632537197-38a17461c2ba?q=80&w=800" },
+            
+            // SHORTS (10)
+            { id: 11, name: "Short [ AFA ] Black", price: 15000, cat: "shorts", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1591340882368-04675af73104?q=80&w=800" },
+            { id: 12, name: "Short [ RIVER ] Blue", price: 15000, cat: "shorts", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1519315901367-f34ff9154487?q=80&w=800" },
+            { id: 13, name: "Short [ REAL ] White", price: 15000, cat: "shorts", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1565079030399-ea5efdf4d8a1?q=80&w=800" },
+            { id: 14, name: "Short [ BRA ] Blue", price: 15000, cat: "shorts", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?q=80&w=800" },
+            { id: 15, name: "Short [ FRA ] Navy", price: 15000, cat: "shorts", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1531617495442-2997184a446c?q=80&w=800" },
+            { id: 16, name: "Short [ JPN ] Pink", price: 15000, cat: "shorts", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=800" },
+            { id: 17, name: "Short [ ITA ] White", price: 15000, cat: "shorts", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1560233026-ad254fa8da38?q=80&w=800" },
+            { id: 18, name: "Short [ CITY ] Black", price: 15000, cat: "shorts", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1541336032412-2048a678540d?q=80&w=800" },
+            { id: 19, name: "Short [ RETRO ] Nylon", price: 15000, cat: "shorts", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1511193311914-0346f16efe90?q=80&w=800" },
+            { id: 20, name: "Short [ BAYERN ] Red", price: 15000, cat: "shorts", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1504450758481-7338eba7524a?q=80&w=800" },
+
+            // CONJUNTOS (10)
+            { id: 21, name: "Conjunto [ ARG ] 24", price: 50000, cat: "conjuntos", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1556906781-9a412961c28c?q=80&w=800" },
+            { id: 22, name: "Conjunto [ REAL ] Travel", price: 50000, cat: "conjuntos", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1515438413600-bb09c994ad77?q=80&w=800" },
+            { id: 23, name: "Conjunto [ ITA ] Green", price: 55000, cat: "conjuntos", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1548431823-066ee4774f74?q=80&w=800" },
+            { id: 24, name: "Conjunto [ BRA ] Yellow", price: 50000, cat: "conjuntos", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1544441893-675973e31985?q=80&w=800" },
+            { id: 25, name: "Conjunto [ FRA ] Navy", price: 58000, cat: "conjuntos", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1518310383802-640c2de311b2?q=80&w=800" },
+            { id: 26, name: "Conjunto [ JPN ] Gray", price: 56000, cat: "conjuntos", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?q=80&w=800" },
+            { id: 27, name: "Conjunto [ CITY ] Sky", price: 50000, cat: "conjuntos", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1534126416832-a88fdf2911c2?q=80&w=800" },
+            { id: 28, name: "Conjunto [ BAYERN ] Red", price: 52000, cat: "conjuntos", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1628155930542-3c7a64e2c833?q=80&w=800" },
+            { id: 29, name: "Conjunto [ PSG ] Black", price: 55000, cat: "conjuntos", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1532298229144-0ee0c97a158b?q=80&w=800" },
+            { id: 30, name: "Conjunto [ SPAIN ] Red", price: 57000, cat: "conjuntos", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1506152983158-b4a74a01c721?q=80&w=800" },
+
+            // SALE (Pocos productos)
+            { id: 31, name: "Camiseta [ SALE ] Retro", price: 15000, cat: "sale", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1511744322503-aafe4ad14d2b?q=80&w=800" },
+            { id: 32, name: "Short [ SALE ] Training", price: 10000, cat: "sale", sizes: ["S", "M", "L", "XL"], img: "https://images.unsplash.com/photo-1539109132381-3151b5a420dd?q=80&w=800" }
+        ];
+
+        let cart = [];
+        let currentFilter = 'all';
+        let selectedSize = null;
+
+        function renderProducts(cat = 'all') {
+            currentFilter = cat;
+            const area = document.getElementById('products-render-area');
+            const title = document.getElementById('category-title');
+            const filters = document.getElementById('filter-container');
+            
+            // Lógica de filtrado de datos
+            let filtered = cat === 'all' ? products : products.filter(p => p.cat === cat);
+            
+            // Aplicar filtros de selectores si hay valores
+            const sortVal = document.getElementById('sort-price').value;
+            const sizeVal = document.getElementById('filter-size').value;
+
+            if(sizeVal !== 'all') filtered = filtered.filter(p => p.sizes.includes(sizeVal));
+            if(sortVal === 'low') filtered.sort((a,b) => a.price - b.price);
+            if(sortVal === 'high') filtered.sort((a,b) => b.price - a.price);
+
+            title.innerText = cat === 'all' ? "Nuestra Colección" : cat;
+
+            if (cat === 'all') {
+                filters.style.display = 'none';
+                area.innerHTML = `
+                    <div class="carousel-container">
+                        <button class="arrow arrow-left" onclick="moveSlider('main-slider', -1)">←</button>
+                        <div class="product-slider" id="main-slider">
+                            ${filtered.map(p => createCard(p)).join('')}
+                        </div>
+                        <button class="arrow arrow-right" onclick="moveSlider('main-slider', 1)">→</button>
+                    </div>`;
+            } else {
+                filters.style.display = 'flex';
+                area.innerHTML = `
+                    <div class="product-grid">
+                        ${filtered.map(p => createCard(p)).join('')}
+                    </div>`;
+            }
+        }
+
+        function createCard(p) {
+            return `
+                <div class="product-card">
+                    <div class="product-image-box"><img src="${p.img}" alt="${p.name}"></div>
+                    <h3 style="font-size: 0.9rem; text-transform: uppercase;">${p.name}</h3>
+                    <p style="font-weight:900; margin: 10px 0; font-size: 1.1rem;">$${p.price.toLocaleString()}</p>
+                    <button class="btn-black" onclick="openProduct(${p.id})">VER DETALLE</button>
+                </div>`;
+        }
+
+        function applyFilters() {
+            renderProducts(currentFilter);
+        }
+
+        function filterCategory(cat) {
+            showSection('home');
+            renderProducts(cat);
+            toggleShop(false);
+        }
+
+        function openProduct(id) {
+            const p = products.find(p => p.id === id);
+            selectedSize = null;
+            document.getElementById('product-detail-content').innerHTML = `
+                <div class="detail-gallery"><img src="${p.img}"></div>
+                <div>
+                    <h1 style="font-size: 2.5rem; text-transform: uppercase;">${p.name}</h1>
+                    <p style="font-size: 1.8rem; font-weight: 900; margin: 20px 0;">$${p.price.toLocaleString()}</p>
+                    <p>TALLE:</p>
+                    <div class="size-selector">
+                        ${p.sizes.map(s => `<div class="size-btn" onclick="selectSize(this, '${s}')">${s}</div>`).join('')}
+                    </div>
+                    <p style="margin-top: 20px;">CANTIDAD:</p>
+                    <input type="number" id="product-qty" value="1" min="1" style="width: 80px; padding: 10px; margin-top: 10px; margin-bottom: 25px; border: 1px solid var(--black); font-weight: bold; font-size: 1rem; font-family: var(--font-main);">
+                    <br>
+                    <button class="btn-black" onclick="addToCart(${p.id})">AÑADIR AL CARRITO</button>
+                </div>`;
+            showSection('product');
+        }
+
+        function selectSize(btn, s) {
+            document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            selectedSize = s;
+        }
+
+        function addToCart(id) {
+            if(!selectedSize) return alert("Selecciona un talle por favor");
+            
+            const qtyInput = document.getElementById('product-qty');
+            const qty = qtyInput ? parseInt(qtyInput.value) : 1;
+
+            if (qty < 1) return alert("La cantidad debe ser mayor a 0");
+
+            const p = products.find(p => p.id === id);
+            
+            // Verifica si el mismo producto y talle ya está en el carrito
+            const existingItem = cart.find(item => item.id === id && item.size === selectedSize);
+            
+            if (existingItem) {
+                existingItem.quantity += qty;
+            } else {
+                cart.push({...p, size: selectedSize, quantity: qty});
+            }
+
+            updateCart();
+            document.getElementById('notification').style.display = 'block';
+            setTimeout(() => document.getElementById('notification').style.display = 'none', 2000);
+        }
+
+        function updateCart() {
+            // Cuenta el total de artículos sumando sus cantidades
+            const totalItems = cart.reduce((acc, curr) => acc + curr.quantity, 0);
+            document.getElementById('cart-count').innerText = totalItems;
+            
+            const list = document.getElementById('cart-items-list');
+            const totalContainer = document.getElementById('cart-total-container');
+            
+            if (cart.length === 0) {
+                list.innerHTML = `
+                    <div style="text-align:center; padding: 100px 20px;">
+                        <h2>Tu carrito está vacío</h2>
+                        <button class="btn-black" style="max-width:300px; margin-top:20px;" onclick="showSection('home')">SEGUIR COMPRANDO</button>
+                    </div>`;
+                totalContainer.style.display = 'none';
+                return;
+            }
+
+            let total = 0;
+            list.innerHTML = cart.map((item, index) => {
+                const subtotal = item.price * item.quantity;
+                total += subtotal;
+                return `
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding: 20px 0; border-bottom: 1px solid black;">
+                        <div>
+                            <strong style="text-transform:uppercase;">${item.name}</strong><br>
+                            <small>Talle: ${item.size} | Cant. ${item.quantity}</small>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:20px;">
+                            <span>$${subtotal.toLocaleString()}</span>
+                            <span onclick="removeFromCart(${index})" style="cursor:pointer; font-weight:bold;">✕</span>
+                        </div>
+                    </div>`;
+            }).join('');
+            
+            document.getElementById('total-price').innerText = `TOTAL: $${total.toLocaleString()}`;
+            totalContainer.style.display = 'block';
+        }
+
+        function removeFromCart(i) {
+            cart.splice(i, 1);
+            updateCart();
+        }
+
+        function sendWhatsApp() {
+            let total = 0;
+            let itemsText = cart.map(i => {
+                const subtotal = i.price * i.quantity;
+                total += subtotal;
+                return `- ${i.quantity}x ${i.name} [${i.size}]: $${subtotal.toLocaleString()}`;
+            }).join('%0A');
+            
+            let msg = `Hola BAERDOM! Mi pedido:%0A${itemsText}%0A%0A*TOTAL: $${total.toLocaleString()}*`;
+            window.open(`https://wa.me/542944208912?text=${msg}`);
+        }
+
+        function moveSlider(id, dir) { document.getElementById(id).scrollLeft += dir * 320; }
+        
+        function showSection(id) {
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+            document.getElementById(id + '-view').classList.add('active');
+            if(id === 'cart') updateCart();
+            window.scrollTo(0,0);
+        }
+
+        function toggleShop(f) {
+            document.getElementById('shop-sidebar').classList.toggle('active', f);
+            document.getElementById('overlay').classList.toggle('active', f);
+        }
+
+        window.onload = () => renderProducts();
+    </script>
+</body>
+</html>
